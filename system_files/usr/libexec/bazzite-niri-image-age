@@ -1,0 +1,13 @@
+#!/usr/bin/bash
+# uupd reports success when there is simply no newer image, so a broken or
+# disabled GitHub build would otherwise go unnoticed.
+set -euo pipefail
+max_days="${MAX_DAYS:-7}"
+built="$(< "${BUILD_STAMP:-/usr/share/bazzite-niri/build-epoch}")"
+days=$(( ($(date +%s) - built) / 86400 ))
+echo "Booted image is ${days} day(s) old (limit ${max_days})."
+if (( days > max_days )); then
+    notify-send --urgency=critical --app-name="bazzite-niri" \
+        "System image is ${days} days old" \
+        "Reboot if an update is waiting. Otherwise check the image builds: https://github.com/AiODillen/bazzite-niri/actions"
+fi

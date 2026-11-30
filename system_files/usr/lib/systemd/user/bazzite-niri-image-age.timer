@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the age of the booted bazzite-niri image
+
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=1d
+
+[Install]
+WantedBy=timers.target

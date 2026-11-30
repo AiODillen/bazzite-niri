@@ -1,0 +1,13 @@
+# KDE's own autostart entry for this is skipped by systemd (X-systemd-skip), and
+# plasma-kwallet-pam.service only runs in Plasma. Only niri.service pulls this in.
+[Unit]
+Description=Unlock KWallet from the login password (niri session)
+PartOf=graphical-session.target
+After=niri.service
+Before=graphical-session.target xdg-desktop-autostart.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/pam_kwallet_init
+TimeoutStartSec=10s
+Slice=background.slice

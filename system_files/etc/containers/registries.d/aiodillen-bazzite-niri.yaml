@@ -1,0 +1,3 @@
+docker:
+  ghcr.io/aiodillen/bazzite-niri:
+    use-sigstore-attachments: true

@@ -1,0 +1,14 @@
+# The KDE agent's autostart entry is OnlyShowIn=KDE. A separate unit leaves
+# plasma-polkit-agent.service alone. Only niri.service pulls this in.
+[Unit]
+Description=KDE polkit authentication agent (niri session)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/libexec/kf6/polkit-kde-authentication-agent-1
+Environment=QT_QPA_PLATFORMTHEME=kde
+Slice=background.slice
+TimeoutStopSec=5s
+Restart=on-failure

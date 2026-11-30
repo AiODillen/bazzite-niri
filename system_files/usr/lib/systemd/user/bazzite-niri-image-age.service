@@ -1,0 +1,6 @@
+[Unit]
+Description=Warn when the booted bazzite-niri image is too old
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/bazzite-niri-image-age
