@@ -48,3 +48,6 @@ install -d /usr/share/bazzite-niri
 date +%s > /usr/share/bazzite-niri/build-epoch
 
 /ctx/check.sh
+
+# Leftovers that bootc container lint warns about
+rm -rf /run/dnf /var/lib/dnf/repos

@@ -1,0 +1,6 @@
+#!/usr/bin/sh
+# mako has no system-wide config, so use ours only when the user has none.
+for config in "${XDG_CONFIG_HOME:-$HOME/.config}/mako/config" "$HOME/.mako/config"; do
+    [ -e "$config" ] && exec /usr/bin/mako
+done
+exec /usr/bin/mako --config /etc/mako/config

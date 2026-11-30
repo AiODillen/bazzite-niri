@@ -17,15 +17,23 @@ for s in plasma niri; do
 done
 
 niri validate -c /etc/niri/config.kdl
+fuzzel --check-config --config /etc/xdg/fuzzel/fuzzel.ini
+# mako and swaylock have no check option. Both read the config first and then
+# stop because there is no session here, so look for config errors only.
+out="$(timeout 10 mako --config /etc/mako/config 2>&1 || true)"
+[[ "$out" == *"connect to user bus"* && "$out" != *"parse"* ]] || fail "mako config: $out"
+out="$(timeout 10 swaylock -C /etc/swaylock/config 2>&1 || true)"
+[[ "$out" == *"Unable to connect to the compositor"* && "$out" != *"unrecognized"* ]] || fail "swaylock config: $out"
 
 u=/usr/lib/systemd/user
+[[ -x /usr/libexec/bazzite-niri-mako ]] || fail "mako launcher"
 for link in "$u"/niri.service.wants/*.service "$u"/timers.target.wants/bazzite-niri-image-age.timer; do
     [[ -e "$link" ]] || fail "dangling link: $link"
 done
 # The build container has no user session, so provide a runtime directory.
 XDG_RUNTIME_DIR="$(mktemp -d)" systemd-analyze --user --man=no --recursive-errors=no verify \
     "$u"/niri-kwallet-pam.service "$u"/niri-polkit-agent.service \
-    "$u"/niri-swayidle.service "$u"/bazzite-niri-image-age.{service,timer}
+    "$u"/mako.service "$u"/niri-swayidle.service "$u"/bazzite-niri-image-age.{service,timer}
 for unit in mako niri-kwallet-pam niri-polkit-agent niri-swayidle; do
     for dir in /etc/systemd/user "$u"; do
         [[ ! -e "$dir/graphical-session.target.wants/$unit.service" ]] || fail "$unit would start in Plasma"

@@ -1,0 +1,27 @@
+# Catppuccin Mocha with mauve accent. Own config: ~/.config/swaylock/config
+color=1e1e2e
+font=Noto Sans
+inside-color=1e1e2e
+inside-clear-color=1e1e2e
+inside-caps-lock-color=1e1e2e
+inside-ver-color=1e1e2e
+inside-wrong-color=1e1e2e
+ring-color=313244
+ring-clear-color=f9e2af
+ring-caps-lock-color=fab387
+ring-ver-color=89b4fa
+ring-wrong-color=f38ba8
+line-uses-inside
+separator-color=00000000
+key-hl-color=cba6f7
+bs-hl-color=f38ba8
+caps-lock-key-hl-color=cba6f7
+caps-lock-bs-hl-color=f38ba8
+text-color=cdd6f4
+text-clear-color=f9e2af
+text-caps-lock-color=fab387
+text-ver-color=89b4fa
+text-wrong-color=f38ba8
+layout-bg-color=1e1e2e
+layout-border-color=313244
+layout-text-color=cdd6f4

@@ -25,6 +25,11 @@ To keep Plasma unchanged, the image also removes mako's D-Bus activation file an
 
 A daily check shows a notification when the booted image is more than 7 days old.
 
+## Look
+
+[Catppuccin Mocha](https://catppuccin.com) with mauve accent, taken from [my dotfiles](https://github.com/AiODillen/dotfiles).
+It applies to niri, mako, fuzzel and swaylock, not to Plasma. Each has a system config in `/etc`; a config in your home folder takes priority.
+
 ## First keys
 
 `Mod` is the Super key.

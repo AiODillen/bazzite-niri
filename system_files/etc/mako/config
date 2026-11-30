@@ -1,0 +1,23 @@
+# Catppuccin Mocha, based on the dunst config in https://github.com/AiODillen/dotfiles
+# Own config: mkdir -p ~/.config/mako && cp /etc/mako/config ~/.config/mako/
+# Then restart: systemctl --user restart mako
+font=Noto Sans 10
+background-color=#1e1e2e
+text-color=#cdd6f4
+progress-color=over #313244
+border-color=#cba6f7
+border-size=2
+border-radius=10
+width=300
+padding=8
+margin=10
+max-icon-size=64
+default-timeout=10000
+anchor=top-right
+
+[urgency=low]
+border-color=#313244
+
+[urgency=critical]
+border-color=#f38ba8
+default-timeout=0
