@@ -15,12 +15,13 @@ Packages come from the Fedora repos only, without optional dependencies. The bui
 | Portals | GNOME (screen sharing), GTK (file picker and fallback), KWallet (secrets) |
 | Launcher, notifications | `fuzzel`, `mako` |
 | Lock and idle | `swaylock`, `swayidle`: lock after 10 minutes and before sleep |
+| Controllers | `bazzite-niri-gamepad-idle`: input counts as activity, so the screen does not lock mid-game |
 | Media keys | `playerctl` |
 | Admin prompts | KDE polkit agent |
 | Passwords | KWallet, unlocked at login and shared with Plasma |
 | Corsair devices | `ckb-next` |
 
-`mako`, `swayidle`, the polkit agent and the KWallet unlock are started by `niri.service`, so they do not run in Plasma.
+`mako`, `swayidle`, the controller helper, the polkit agent and the KWallet unlock are started by `niri.service`, so they do not run in Plasma.
 To keep Plasma unchanged, the image also removes mako's D-Bus activation file and masks `oo7-daemon`, which would compete with KWallet.
 
 A daily check shows a notification when the booted image is more than 7 days old.
@@ -29,6 +30,24 @@ A daily check shows a notification when the booted image is more than 7 days old
 
 [Catppuccin Mocha](https://catppuccin.com) with mauve accent, taken from [my dotfiles](https://github.com/AiODillen/dotfiles).
 It applies to niri, mako, fuzzel and swaylock, not to Plasma. Each has a system config in `/etc`; a config in your home folder takes priority.
+
+## Gaming
+
+Steam, gamescope and MangoHud come from Bazzite. The niri config adds:
+
+- VRR on `DP-1`, only while a known game is on screen. Known launchers such as Battle.net are left out. Turn it off until the next login with `niri msg output DP-1 vrr off`.
+- No borders, shadows or rounded corners on games.
+- Steam notifications at the bottom right, without taking focus.
+- No mouse acceleration and no hot corner.
+
+Games are recognised by app ID. If one is missing, run `niri msg windows` while it is open and add its app ID to the game and VRR rules.
+niri 26.04 has no HDR or tearing support.
+
+If a game has problems with fullscreen or mouse capture, try these Steam launch options with your resolution and refresh rate:
+
+```
+gamescope -f -W 3440 -H 1440 -w 3440 -h 1440 -r 175 --force-grab-cursor --backend sdl -- %command%
+```
 
 ## First keys
 
@@ -39,6 +58,7 @@ It applies to niri, mako, fuzzel and swaylock, not to Plasma. Each has a system 
 | `Mod+F1` | Show the important keys |
 | `Mod+T` / `Mod+E` / `Mod+D` | Konsole / Dolphin / launcher |
 | `Mod+Q` | Close the window |
+| `Mod+Shift+F` | Fullscreen |
 | `Super+Alt+L` | Lock |
 | `Mod+Shift+E` | Log out |
 

@@ -1,0 +1,113 @@
+#!/usr/bin/python3 -I
+"""Count controller input as activity, so the screen does not lock mid-game.
+
+niri only sees keyboards and mice. While a controller is in use, this holds an
+org.freedesktop.ScreenSaver inhibitor, which niri provides and swayidle obeys.
+It is released HOLD seconds after the last input. niri also drops it if this
+process exits. Only whether there was input is used; nothing is stored.
+"""
+
+import glob
+import os
+import struct
+import sys
+import time
+
+from gi.repository import Gio, GLib
+
+HOLD = 60
+INTERVAL = 10
+# Ignore stick drift: an axis must move this far (full range is 65534).
+AXIS_THRESHOLD = 8000
+EVENT = struct.Struct("IhBB")  # struct js_event: time, value, type, number
+BUTTON, AXIS, INIT = 0x01, 0x02, 0x80
+
+NAME = "org.freedesktop.ScreenSaver"
+PATH = "/org/freedesktop/ScreenSaver"
+
+
+class GamepadIdle:
+    def __init__(self):
+        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+        self.devices = {}  # path -> fd
+        self.cookie = None
+        self.last_input = 0.0
+
+    def call(self, method, args, reply=None):
+        return self.bus.call_sync(
+            NAME, PATH, NAME, method, args,
+            GLib.VariantType(reply) if reply else None,
+            Gio.DBusCallFlags.NO_AUTO_START, 3000, None)
+
+    def activity(self):
+        self.last_input = time.monotonic()
+        if self.cookie is None:
+            args = GLib.Variant("(ss)", ("Game controller", "Controller in use"))
+            self.cookie = self.call("Inhibit", args, "(u)").unpack()[0]
+
+    def scan(self):
+        for path in glob.glob("/dev/input/js*"):
+            if path in self.devices:
+                continue
+            try:
+                fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+            except OSError:
+                continue  # Not ready yet or no access; tried again next time.
+            self.devices[path] = fd
+            GLib.io_add_watch(
+                fd, GLib.PRIORITY_DEFAULT,
+                GLib.IOCondition.IN | GLib.IOCondition.HUP | GLib.IOCondition.ERR,
+                self.on_event, path, {})
+
+    def on_event(self, fd, _condition, path, axes):
+        try:
+            data = os.read(fd, EVENT.size * 64)
+        except BlockingIOError:
+            return True
+        except OSError:
+            data = b""
+        if not data:  # Unplugged.
+            os.close(fd)
+            del self.devices[path]
+            return False
+
+        active = False
+        for _time, value, kind, number in EVENT.iter_unpack(data):
+            if kind & INIT:  # State when opened, not input.
+                if kind & AXIS:
+                    axes[number] = value
+            elif kind == BUTTON:
+                active = True
+            elif kind == AXIS:
+                if abs(value - axes.setdefault(number, value)) >= AXIS_THRESHOLD:
+                    axes[number] = value
+                    active = True
+        if active:
+            self.activity()
+        return True
+
+    def tick(self):
+        if self.cookie is not None and time.monotonic() - self.last_input > HOLD:
+            cookie, self.cookie = self.cookie, None
+            self.call("UnInhibit", GLib.Variant("(u)", (cookie,)))
+        self.scan()
+        return True
+
+
+def main():
+    # PyGObject prints callback errors and carries on. Exit instead, so that
+    # systemd restarts the service and niri releases the inhibitor.
+    def fail(*exc_info):
+        sys.__excepthook__(*exc_info)
+        sys.stderr.flush()
+        os._exit(1)
+
+    sys.excepthook = fail
+    app = GamepadIdle()
+    app.scan()
+    GLib.timeout_add_seconds(INTERVAL, app.tick)
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    main()

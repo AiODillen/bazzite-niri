@@ -1,0 +1,13 @@
+# niri ignores controllers, so swayidle would lock the screen mid-game.
+# Only niri.service pulls this in; Plasma is not affected.
+[Unit]
+Description=Count game controller input as activity (niri session)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/libexec/bazzite-niri-gamepad-idle
+Slice=background.slice
+Restart=on-failure
+RestartSec=5s

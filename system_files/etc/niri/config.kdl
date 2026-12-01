@@ -50,7 +50,8 @@ input {
         // off
         // natural-scroll
         // accel-speed 0.2
-        // accel-profile "flat"
+        // No pointer acceleration, same as in Plasma.
+        accel-profile "flat"
         // scroll-method "no-scroll"
     }
 
@@ -108,6 +109,13 @@ input {
     // If the position is unset or results in an overlap, the output is instead placed
     // automatically.
     position x=1280 y=0
+}
+
+// Variable refresh rate only while a game is on screen (see the VRR rule below),
+// because VRR can make OLED monitors flicker.
+// To turn it off until the next login: niri msg output DP-1 vrr off
+output "DP-1" {
+    variable-refresh-rate on-demand=true
 }
 
 // Settings that influence how windows are positioned and sized.
@@ -366,6 +374,60 @@ window-rule {
     clip-to-geometry true
 }
 
+// Games. Must come after the rounded corners rule.
+// Native Linux games use their own app IDs. Run "niri msg windows" while the
+// game is open and add a match line here and in the VRR rule below if it is not covered.
+window-rule {
+    // Steam games using Proton, and umu (Faugus, Lutris).
+    match app-id=r#"^steam_app_"#
+    match app-id=r#"^gamescope$"#
+    // Wine without Proton.
+    match app-id=r#"(?i)\.exe$"#
+    // Many native Unity games.
+    match app-id=r#"\.x86_64$"#
+    match app-id=r#"^Minecraft"#
+
+    // Let windowed games choose their own width, and draw nothing around them.
+    default-column-width {}
+    geometry-corner-radius 0
+    clip-to-geometry false
+    border {
+        off
+    }
+    shadow {
+        off
+    }
+}
+
+// VRR for the same games. Launchers started through Proton share the games'
+// app IDs, so leave them out, along with helper windows that have no title.
+window-rule {
+    match app-id=r#"^steam_app_"# title="."
+    match app-id=r#"^gamescope$"#
+    match app-id=r#"(?i)\.exe$"# title="."
+    match app-id=r#"\.x86_64$"#
+    match app-id=r#"^Minecraft"#
+    exclude title=r#"^(Battle\.net|Ubisoft Connect|Epic Games Launcher)"#
+    exclude title=r#"^EA$"#
+
+    variable-refresh-rate true
+}
+
+// Steam's own notifications: bottom right, without taking focus from the game.
+window-rule {
+    match app-id="^steam$" title=r#"^notificationtoasts_\d+_desktop$"#
+    open-floating true
+    open-focused false
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+}
+
+// No hot corner: edge scrolling in games would open the Overview. Use Mod+O.
+gestures {
+    hot-corners {
+        off
+    }
+}
+
 // Behind the workspaces in the Overview (crust).
 overview {
     backdrop-color "#11111b"
@@ -426,6 +488,7 @@ binds {
     // Open/close the Overview: a zoomed-out view of workspaces and windows.
     // You can also move the mouse into the top-left hot corner,
     // or do a four-finger swipe up on a touchpad.
+    // The hot corner is turned off above.
     Mod+O repeat=false { toggle-overview; }
 
     Mod+Q repeat=false { close-window; }
