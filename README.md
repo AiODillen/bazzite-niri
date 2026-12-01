@@ -56,7 +56,11 @@ gamescope -f -W 3440 -H 1440 -w 3440 -h 1440 -r 175 --force-grab-cursor --backen
 | Keys | Action |
 |---|---|
 | `Mod+F1` | Show the important keys |
-| `Mod+T` / `Mod+E` / `Mod+D` | Konsole / Dolphin / launcher |
+| `Mod+Space` | Launcher |
+| `Mod+T` / `Mod+E` | Konsole / Dolphin |
+| `Mod+A` / `Mod+D` | Previous / next window column |
+| `Mod+W` / `Mod+S` | Workspace up / down |
+| `Mod+Shift+W` | Show the column as tabs, or stacked again |
 | `Mod+Q` | Close the window |
 | `Mod+Shift+F` | Fullscreen |
 | `Super+Alt+L` | Lock |
